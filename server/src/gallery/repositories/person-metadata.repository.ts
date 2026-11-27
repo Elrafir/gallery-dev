@@ -7,21 +7,21 @@ import { Kysely } from 'kysely';
 export class PersonMetadataRepository {
   constructor(@InjectKysely() private db: Kysely<DB>) {}
 
-  async getDescription(personId: string): Promise<string | null> {
+  async getDescription(personGroupId: string): Promise<string | null> {
     const row = await this.db
       .selectFrom('custom_person_metadata')
       .select('description')
-      .where('personId', '=', personId)
+      .where('personGroupId', '=', personGroupId)
       .executeTakeFirst();
     return row?.description ?? null;
   }
 
-  async upsertDescription(personId: string, description: string | null): Promise<void> {
+  async upsertDescription(personGroupId: string, description: string | null): Promise<void> {
     await this.db
       .insertInto('custom_person_metadata')
-      .values({ personId, description })
+      .values({ personGroupId, description })
       .onConflict((oc) =>
-        oc.column('personId').doUpdateSet({ description }),
+        oc.column('personGroupId').doUpdateSet({ description }),
       )
       .execute();
   }

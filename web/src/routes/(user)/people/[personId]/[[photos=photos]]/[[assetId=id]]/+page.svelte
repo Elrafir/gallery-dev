@@ -481,9 +481,9 @@
                             })}
                           </p>
                         {/if}
-                        <PersonDescription personId={person.id} canEdit={canEditSpacePerson} />
                       </div>
                     </button>
+                    <PersonDescription personId={person.id} canEdit={canEditSpacePerson} />
                   </div>
                 {/if}
               </section>
