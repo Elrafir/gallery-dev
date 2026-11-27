@@ -16,6 +16,7 @@ import {
 } from 'src/dtos/person.dto.js';
 import { ApiTag, Permission } from 'src/enum.js';
 import { GalleryPeopleService } from 'src/gallery/services/gallery-people.service.js';
+import { PersonMetadataRepository } from 'src/gallery/repositories/person-metadata.repository.js';
 import { Auth, Authenticated, FileResponse } from 'src/middleware/auth.guard.js';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
 import { sendFile } from 'src/utils/file.js';
@@ -29,6 +30,7 @@ export class GalleryPeopleController {
   constructor(
     private service: GalleryPeopleService,
     private logger: LoggingRepository,
+    private personMetadataRepository: PersonMetadataRepository,
   ) {
     this.logger.setContext(GalleryPeopleController.name);
   }
@@ -128,5 +130,34 @@ export class GalleryPeopleController {
     @Body() dto: RepresentativeFaceUpdateDto,
   ): Promise<PersonResponseDto> {
     return this.service.updateRepresentativeFace(auth, id, dto);
+  }
+
+  // ── Custom: person description (sidecar table, upgrade-resilient) ──
+
+  @Get(':id/description')
+  @Authenticated({ permission: Permission.PersonRead })
+  @Endpoint({
+    summary: 'Get person description',
+    history: new HistoryBuilder().added('v2').stable('v2'),
+  })
+  async getPersonDescription(
+    @Param() { id }: UUIDParamDto,
+  ): Promise<{ description: string | null }> {
+    const description = await this.personMetadataRepository.getDescription(id);
+    return { description };
+  }
+
+  @Put(':id/description')
+  @Authenticated({ permission: Permission.PersonUpdate })
+  @Endpoint({
+    summary: 'Update person description',
+    history: new HistoryBuilder().added('v2').stable('v2'),
+  })
+  async updatePersonDescription(
+    @Param() { id }: UUIDParamDto,
+    @Body() body: { description: string | null },
+  ): Promise<{ description: string | null }> {
+    await this.personMetadataRepository.upsertDescription(id, body.description ?? null);
+    return { description: body.description ?? null };
   }
 }

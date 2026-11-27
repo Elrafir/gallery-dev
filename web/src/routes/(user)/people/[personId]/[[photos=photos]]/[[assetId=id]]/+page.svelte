@@ -1,6 +1,7 @@
 <script lang="ts">
   import { clickOutside } from '#lib/actions/click-outside.ts';
   import { listNavigation } from '#lib/actions/list-navigation.ts';
+  import PersonDescription from '#lib/components/custom/PersonDescription.svelte';
   import { scrollMemoryClearer } from '#lib/actions/scroll-memory.svelte.ts';
   import ActionMenuItem from '#lib/components/ActionMenuItem.svelte';
   import OnEvents from '#lib/components/OnEvents.svelte';
@@ -480,6 +481,7 @@
                             })}
                           </p>
                         {/if}
+                        <PersonDescription personId={person.id} canEdit={canEditSpacePerson} />
                       </div>
                     </button>
                   </div>

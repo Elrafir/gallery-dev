@@ -11,11 +11,11 @@ import { GalleryAlbumController } from 'src/gallery/controllers/gallery-album.co
 import { GalleryAssetController } from 'src/gallery/controllers/gallery-asset.controller.js';
 import { GalleryClusterGroupController } from 'src/gallery/controllers/gallery-cluster-group.controller.js';
 import { GalleryFaceController } from 'src/gallery/controllers/gallery-face.controller.js';
-import { GalleryPeopleController } from 'src/gallery/controllers/gallery-people.controller.js';
-import { GallerySearchController } from 'src/gallery/controllers/gallery-search.controller.js';
+import { GalleryPeopleController } from 'src/gallery/controllers/gallery-people.controller.js';import { GallerySearchController } from 'src/gallery/controllers/gallery-search.controller.js';
 import { GalleryServerController } from 'src/gallery/controllers/gallery-server.controller.js';
 import { GalleryTimelineController } from 'src/gallery/controllers/gallery-timeline.controller.js';
 import { CleanupRepository } from 'src/gallery/repositories/cleanup.repository.js';
+import { PersonMetadataRepository } from 'src/gallery/repositories/person-metadata.repository.js';
 import { DataSaverVideoRepository } from 'src/gallery/repositories/data-saver-video.repository.js';
 import { FaceSearchRepository } from 'src/gallery/repositories/face-search.repository.js';
 import { FilterSuggestionRepository } from 'src/gallery/repositories/filter-suggestion.repository.js';
@@ -132,6 +132,7 @@ export const galleryRepositories = [
   GalleryMachineLearningRepository,
   DataSaverVideoRepository,
   VideoFaceRepository,
+  PersonMetadataRepository,
 ];
 
 export const galleryServices = [
