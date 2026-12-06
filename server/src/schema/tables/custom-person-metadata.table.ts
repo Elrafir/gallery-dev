@@ -1,5 +1,4 @@
-import { Column, ForeignKeyColumn, Table, UpdateDateColumn } from '@immich/sql-tools';
-import type { Generated, Timestamp } from 'kysely';
+import { Column, ForeignKeyColumn, Table, Timestamp, UpdateDateColumn, type Generated } from '@immich/sql-tools';
 import { PersonGroupTable } from 'src/schema/tables/person-group.table.js';
 
 // Custom sidecar table — keyed by personGroupId (references person_group.id)

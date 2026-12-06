@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectKysely } from 'nestjs-kysely';
-import { DB } from 'src/db.js';
+import { DB } from 'src/schema/index.js';
 import { Kysely } from 'kysely';
 
 @Injectable()
