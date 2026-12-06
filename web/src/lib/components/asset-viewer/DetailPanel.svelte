@@ -35,7 +35,7 @@
   import { getParentPath } from '#lib/utils/tree-utils.ts';
   import { type AlbumResponseDto, type AssetResponseDto } from '@immich/sdk';
   import { Icon, IconButton, LoadingSpinner, Text } from '@immich/ui';
-  import { mdiCamera, mdiCameraIris, mdiClose, mdiImageOutline, mdiInformationOutline } from '@mdi/js';
+  import { mdiCamera, mdiCameraIris, mdiChevronDown, mdiClose, mdiImageOutline, mdiInformationOutline } from '@mdi/js';
   import { createQuery } from '@tanstack/svelte-query';
   import { onDestroy } from 'svelte';
   import { t } from 'svelte-i18n';
@@ -59,6 +59,7 @@
   let canEdit = $derived(canEditAsset(asset, { userId: authManager.authenticated ? authManager.user.id : undefined }));
   // R4/E2 — shared links get NO filter affordance at all (they have no timeline to land on).
   let canFilter = $derived(!authManager.isSharedLink);
+  let showExtendedInfo = $state(false);
 
   let latlng = $derived(
     (() => {
@@ -181,116 +182,6 @@
 
       <DetailPanelDate {asset} isOwner={canEdit} {canFilter} />
 
-      <div class="flex gap-4 py-4" data-testid="detail-panel-filename">
-        <div><Icon icon={mdiImageOutline} size="24" /></div>
-
-        <div class="w-full">
-          <div class="flex place-items-start justify-between gap-2 break-all whitespace-pre-wrap">
-            <FilterValue
-              label={$t('filter_by_filename')}
-              filter={filenameFilter(asset)}
-              class="break-all whitespace-pre-wrap"
-            >
-              <span title={asset.originalFileName}>{truncateMiddle(asset.originalFileName)}</span>
-            </FilterValue>
-            {#if asset.originalPath}
-              <IconButton
-                icon={mdiInformationOutline}
-                aria-label={$t('show_file_location')}
-                class="-my-1 shrink-0"
-                size="small"
-                shape="round"
-                color="secondary"
-                variant="ghost"
-                onclick={() => assetViewerManager.toggleAssetPath()}
-              />
-            {/if}
-          </div>
-          {#if assetViewerManager.isShowAssetPath}
-            <p class="pb-2 text-xs break-all opacity-50 hover:text-primary" transition:slide={{ duration: 250 }}>
-              <!-- eslint-disable-next-line svelte/no-navigation-without-resolve this is supposed to be treated as an absolute/external link -->
-              <a href={getAssetFolderHref(asset)} title={$t('go_to_folder')} class="whitespace-pre-wrap">
-                {asset.originalPath}
-              </a>
-            </p>
-          {/if}
-          {#if (asset.exifInfo?.exifImageHeight && asset.exifInfo.exifImageWidth) || asset.exifInfo?.fileSizeInByte}
-            <div class="flex gap-2 text-sm">
-              {#if asset.exifInfo?.exifImageHeight && asset.exifInfo.exifImageWidth}
-                {#if getMegapixel(asset.exifInfo.exifImageHeight, asset.exifInfo.exifImageWidth)}
-                  <p>
-                    {getMegapixel(asset.exifInfo.exifImageHeight, asset.exifInfo.exifImageWidth)} MP
-                  </p>
-                {/if}
-                {const { width, height } = $derived(getDimensions(asset.exifInfo))}
-                <p>{width} × {height}</p>
-              {/if}
-              {#if asset.exifInfo?.fileSizeInByte}
-                <p>{getByteUnitString(asset.exifInfo.fileSizeInByte, $locale)}</p>
-              {/if}
-            </div>
-          {/if}
-        </div>
-      </div>
-
-      {#if asset.exifInfo?.make || asset.exifInfo?.model || asset.exifInfo?.exposureTime || asset.exifInfo?.iso}
-        <div class="flex gap-4 py-4" data-testid="detail-panel-camera">
-          <div><Icon icon={mdiCamera} size="24" /></div>
-
-          <div>
-            {#if asset.exifInfo?.make || asset.exifInfo?.model}
-              {const cameraName = $derived(getCameraName(asset.exifInfo.make, asset.exifInfo.model))}
-              <p class="flex items-center gap-1">
-                <FilterValue label={$t('filter_by_camera')} filter={cameraFilter(asset)} searchEverywhere>
-                  {cameraName}
-                </FilterValue>
-              </p>
-            {/if}
-
-            <div class="flex gap-2 text-sm">
-              {#if asset.exifInfo.exposureTime}
-                <p>{`${asset.exifInfo.exposureTime} s`}</p>
-              {/if}
-
-              {#if asset.exifInfo.iso}
-                <p>{`ISO ${asset.exifInfo.iso}`}</p>
-              {/if}
-            </div>
-          </div>
-        </div>
-      {/if}
-
-      {#if asset.exifInfo?.lensModel || asset.exifInfo?.fNumber || asset.exifInfo?.focalLength}
-        <div class="flex gap-4 py-4" data-testid="detail-panel-lens">
-          <div><Icon icon={mdiCameraIris} size="24" /></div>
-
-          <div>
-            {#if asset.exifInfo?.lensModel}
-              <p class="flex items-center gap-1">
-                <FilterValue
-                  label={$t('filter_by_lens')}
-                  filter={lensFilter(asset)}
-                  class="line-clamp-1"
-                  searchEverywhere
-                >
-                  {asset.exifInfo.lensModel}
-                </FilterValue>
-              </p>
-            {/if}
-
-            <div class="flex gap-2 text-sm">
-              {#if asset.exifInfo?.fNumber}
-                <p>ƒ/{asset.exifInfo.fNumber.toLocaleString($locale)}</p>
-              {/if}
-
-              {#if asset.exifInfo.focalLength}
-                <p>{`${asset.exifInfo.focalLength.toLocaleString($locale)} mm`}</p>
-              {/if}
-            </div>
-          </div>
-        </div>
-      {/if}
-
       <DetailPanelLocation isOwner={canEdit} {canFilter} {asset} />
     </div>
   </section>
@@ -336,6 +227,134 @@
       {/if}
     </div>
   {/if}
+
+  <section class="px-6 pt-4 dark:text-immich-dark-fg">
+    <button
+      type="button"
+      class="flex w-full items-center justify-between py-2 text-sm font-medium text-immich-gray hover:text-immich-primary dark:text-immich-dark-fg/70 dark:hover:text-immich-dark-primary transition-colors"
+      onclick={() => (showExtendedInfo = !showExtendedInfo)}
+      aria-expanded={showExtendedInfo}
+    >
+      <span>{$t('extended_info')}</span>
+      <span class="transition-transform duration-200" class:rotate-180={showExtendedInfo}>
+        <Icon icon={mdiChevronDown} size="20" />
+      </span>
+    </button>
+
+    {#if showExtendedInfo}
+      <div transition:slide={{ duration: 250 }}>
+        <div class="flex gap-4 py-4" data-testid="detail-panel-filename">
+          <div><Icon icon={mdiImageOutline} size="24" /></div>
+
+          <div class="w-full">
+            <div class="flex place-items-start justify-between gap-2 break-all whitespace-pre-wrap">
+              <FilterValue
+                label={$t('filter_by_filename')}
+                filter={filenameFilter(asset)}
+                class="break-all whitespace-pre-wrap"
+              >
+                <span title={asset.originalFileName}>{truncateMiddle(asset.originalFileName)}</span>
+              </FilterValue>
+              {#if asset.originalPath}
+                <IconButton
+                  icon={mdiInformationOutline}
+                  aria-label={$t('show_file_location')}
+                  class="-my-1 shrink-0"
+                  size="small"
+                  shape="round"
+                  color="secondary"
+                  variant="ghost"
+                  onclick={() => assetViewerManager.toggleAssetPath()}
+                />
+              {/if}
+            </div>
+            {#if assetViewerManager.isShowAssetPath}
+              <p class="pb-2 text-xs break-all opacity-50 hover:text-primary" transition:slide={{ duration: 250 }}>
+                <!-- eslint-disable-next-line svelte/no-navigation-without-resolve this is supposed to be treated as an absolute/external link -->
+                <a href={getAssetFolderHref(asset)} title={$t('go_to_folder')} class="whitespace-pre-wrap">
+                  {asset.originalPath}
+                </a>
+              </p>
+            {/if}
+            {#if (asset.exifInfo?.exifImageHeight && asset.exifInfo.exifImageWidth) || asset.exifInfo?.fileSizeInByte}
+              <div class="flex gap-2 text-sm">
+                {#if asset.exifInfo?.exifImageHeight && asset.exifInfo.exifImageWidth}
+                  {#if getMegapixel(asset.exifInfo.exifImageHeight, asset.exifInfo.exifImageWidth)}
+                    <p>
+                      {getMegapixel(asset.exifInfo.exifImageHeight, asset.exifInfo.exifImageWidth)} MP
+                    </p>
+                  {/if}
+                  {const { width, height } = $derived(getDimensions(asset.exifInfo))}
+                  <p>{width} × {height}</p>
+                {/if}
+                {#if asset.exifInfo?.fileSizeInByte}
+                  <p>{getByteUnitString(asset.exifInfo.fileSizeInByte, $locale)}</p>
+                {/if}
+              </div>
+            {/if}
+          </div>
+        </div>
+
+        {#if asset.exifInfo?.make || asset.exifInfo?.model || asset.exifInfo?.exposureTime || asset.exifInfo?.iso}
+          <div class="flex gap-4 py-4" data-testid="detail-panel-camera">
+            <div><Icon icon={mdiCamera} size="24" /></div>
+
+            <div>
+              {#if asset.exifInfo?.make || asset.exifInfo?.model}
+                {const cameraName = $derived(getCameraName(asset.exifInfo.make, asset.exifInfo.model))}
+                <p class="flex items-center gap-1">
+                  <FilterValue label={$t('filter_by_camera')} filter={cameraFilter(asset)} searchEverywhere>
+                    {cameraName}
+                  </FilterValue>
+                </p>
+              {/if}
+
+              <div class="flex gap-2 text-sm">
+                {#if asset.exifInfo.exposureTime}
+                  <p>{`${asset.exifInfo.exposureTime} s`}</p>
+                {/if}
+
+                {#if asset.exifInfo.iso}
+                  <p>{`ISO ${asset.exifInfo.iso}`}</p>
+                {/if}
+              </div>
+            </div>
+          </div>
+        {/if}
+
+        {#if asset.exifInfo?.lensModel || asset.exifInfo?.fNumber || asset.exifInfo?.focalLength}
+          <div class="flex gap-4 py-4" data-testid="detail-panel-lens">
+            <div><Icon icon={mdiCameraIris} size="24" /></div>
+
+            <div>
+              {#if asset.exifInfo?.lensModel}
+                <p class="flex items-center gap-1">
+                  <FilterValue
+                    label={$t('filter_by_lens')}
+                    filter={lensFilter(asset)}
+                    class="line-clamp-1"
+                    searchEverywhere
+                  >
+                    {asset.exifInfo.lensModel}
+                  </FilterValue>
+                </p>
+              {/if}
+
+              <div class="flex gap-2 text-sm">
+                {#if asset.exifInfo?.fNumber}
+                  <p>ƒ/{asset.exifInfo.fNumber.toLocaleString($locale)}</p>
+                {/if}
+
+                {#if asset.exifInfo.focalLength}
+                  <p>{`${asset.exifInfo.focalLength.toLocaleString($locale)} mm`}</p>
+                {/if}
+              </div>
+            </div>
+          </div>
+        {/if}
+      </div>
+    {/if}
+  </section>
 
   {#if currentAlbum && currentAlbum.albumUsers.length > 1 && asset.owner}
     <section class="mt-4 px-6 dark:text-immich-dark-fg">
