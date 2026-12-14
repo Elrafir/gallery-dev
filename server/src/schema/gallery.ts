@@ -53,6 +53,7 @@ import { SharedSpacePersonFaceTable } from 'src/schema/tables/shared-space-perso
 import { SharedSpacePersonTable } from 'src/schema/tables/shared-space-person.table.js';
 import { SharedSpaceTable } from 'src/schema/tables/shared-space.table.js';
 import { CustomPersonMetadataTable } from 'src/schema/tables/custom-person-metadata.table.js';
+import { SavedLocationTable } from 'src/schema/tables/saved-location.table.js';
 import { StorageMigrationLogTable } from 'src/schema/tables/storage-migration-log.table.js';
 import { UserGroupMemberTable } from 'src/schema/tables/user-group-member.table.js';
 import { UserGroupTable } from 'src/schema/tables/user-group.table.js';
@@ -117,6 +118,7 @@ export const galleryTables = [
   UserGroupMemberTable,
   StorageMigrationLogTable,
   CustomPersonMetadataTable,
+  SavedLocationTable,
 ];
 
 export interface GalleryDB {
@@ -178,4 +180,5 @@ export interface GalleryDB {
   user_group_member: UserGroupMemberTable;
   storage_migration_log: StorageMigrationLogTable;
   custom_person_metadata: CustomPersonMetadataTable;
+  saved_location: SavedLocationTable;
 }
